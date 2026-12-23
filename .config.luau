@@ -11,4 +11,11 @@ return {
 			scripts = ".lute",
 		},
 	},
+	lute = {
+		lint = {
+			ruleconfigs = {
+				if_same_then_else = { off = false },
+			},
+		},
+	},
 }

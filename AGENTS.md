@@ -12,7 +12,7 @@ Complete every step below before you write any code, tests, changelog entries, o
    rokit install && lute run install
    ```
 
-   `rokit install` puts `lute`, `luau-lsp`, `stylua`, and `selene` on PATH. `lute run install` copies each dependency into a gitignored `.lpm/<key>@<rev>` folder. The shared skills library is a dev dependency, so it lands there for you to read but is not bundled into the package. Without this step the skills are not on disk.
+   `rokit install` puts `lute`, `luau-lsp`, and `stylua` on PATH. `lute run install` copies each dependency into a gitignored `.lpm/<key>@<rev>` folder. The shared skills library is a dev dependency, so it lands there for you to read but is not bundled into the package. Without this step the skills are not on disk.
 
 2. Find the skills folder: it's `.lpm/agent-skills@<rev>`, where `<rev>` is the one pinned in [`pkg.luau`](pkg.luau). `ls .lpm` shows the exact name. Use that path wherever `<skills>` appears below.
 
@@ -37,7 +37,7 @@ Skills are living documents. When your work here contradicts a skill (a renamed 
 
 ## Repo specifics
 
-- Toolchain is managed with [Rokit](https://github.com/rojo-rbx/rokit). Run `rokit install` once to get `lute`, `luau-lsp`, `stylua`, and `selene` on PATH.
+- Toolchain is managed with [Rokit](https://github.com/rojo-rbx/rokit). Run `rokit install` once to get `lute`, `luau-lsp`, and `stylua` on PATH.
 - `lute run --list` shows the available scripts: `build` (bundle the package into `build/`), `analyze` (luau-lsp checks), and `smoketest`.
 - Tests are `*.spec.luau` files alongside the code they cover. Run the suite with `lute test src/`.
 - Releases are handled by the [Changewrite](https://github.com/flipbook-labs/changewrite) action. Unreleased entries live as partials in [`.changes/`](.changes) and are assembled into [`CHANGELOG.md`](CHANGELOG.md) at release time. Add a `.changes/` entry for any user-facing change.

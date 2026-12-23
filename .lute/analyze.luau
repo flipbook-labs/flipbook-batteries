@@ -1,6 +1,7 @@
 local process = require("@std/process")
 
-local cli = require("@lpm/batteries@v1.0.1-nightly.20261115/cli")
+local CodeQuality = require("@lpm/code-quality@v0.11.0")
+local cli = require("@lpm/batteries@v1.0.1-nightly.20261219/cli")
 local log = require("@scripts/lib/log")
 local project = require("@repo/project")
 local run = require("@root/run")
@@ -29,11 +30,9 @@ local function catchFailure(job: string, callback: () -> ())
 end
 
 local elapsed = stopwatch(function()
-	log.info("linting with Selene...")
-	catchFailure("selene", function()
-		run("selene", { table.unpack(project.FOLDERS_TO_LINT) }, {
-			display = true,
-		})
+	log.info("linting with CodeQuality...")
+	catchFailure("code-quality", function()
+		CodeQuality.lint(project.FOLDERS_TO_LINT)
 	end)
 
 	log.info("checking formatting with Stylua...")
@@ -69,7 +68,7 @@ local elapsed = stopwatch(function()
 	end
 
 	if #failures > 0 then
-		local failedJobs
+		local failedJobs: string
 		if #failures > 2 then
 			local last = table.remove(failures, #failures)
 			failedJobs = `{table.concat(failures, ", ")}, and {last}`

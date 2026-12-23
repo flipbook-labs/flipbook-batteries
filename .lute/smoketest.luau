@@ -6,15 +6,17 @@ local project = require("@repo/project")
 local run = require("@root/run")
 local stopwatch = require("@root/stopwatch")
 
--- flipbook-batteries is a library, so its own build never bundles it into an
--- executable with `lute compile`. Downstream projects do. A require can resolve
--- under `lute run` and in luau-lsp analysis yet fail inside a bundle, because
--- the bundler resolves paths and aliases on its own.
---
--- This smoketest compiles a tiny entry that requires `src/init.luau`, which
--- loads every module, into a real bundle and runs it. If any require in
--- the package doesn't resolve when bundled, the executable aborts and this
--- script fails.
+--[[
+	flipbook-batteries is a library, so its own build never bundles it into an
+	executable with `lute compile`. Downstream projects do. A require can
+	resolve under `lute run` and in luau-lsp analysis yet fail inside a bundle,
+	because the bundler resolves paths and aliases on its own.
+
+	This smoketest compiles a tiny entry that requires `src/init.luau`, which
+	loads every module, into a real bundle and runs it. If any require in
+	the package doesn't resolve when bundled, the executable aborts and this
+	script fails.
+]]
 
 local ENTRY_PATH = `{project.BUILD_PATH}/smoketest-entry.luau`
 local OUTPUT_PATH = `{project.BUILD_PATH}/smoketest`
@@ -35,7 +37,12 @@ local elapsed = stopwatch(function()
 	fs.writeStringToFile(ENTRY_PATH, ENTRY_SOURCE)
 
 	log.info("bundling the entry into an executable...")
-	run("lute", { "compile", ENTRY_PATH, "--output", OUTPUT_PATH })
+	run("lute", {
+		"compile",
+		ENTRY_PATH,
+		"--output",
+		OUTPUT_PATH,
+	})
 
 	log.info("running the bundled executable...")
 	local ok, result = pcall(function()

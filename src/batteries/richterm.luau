@@ -9,7 +9,7 @@ export type Formatter = (s: string, nocolor: boolean?) -> string
 
 -- @noinline (if it ever exists)
 local function format(s: string, open: string, close: string, replace: string): string
-	local index = string.find(s, close, #open + 1, true)
+	local index = s:find(close, #open + 1, true)
 	local middle = s
 
 	if index then
@@ -18,9 +18,9 @@ local function format(s: string, open: string, close: string, replace: string): 
 		local cursor = 1
 
 		while index do
-			table.insert(middleTbl, string.sub(s, cursor, index - 1))
+			table.insert(middleTbl, s:sub(cursor, index - 1))
 			cursor = index + closeLen
-			index = string.find(s, close, cursor, true)
+			index = s:find(close, cursor, true)
 		end
 
 		middle = table.concat(middleTbl, replace)
@@ -37,7 +37,6 @@ local function formatter(open: string, close: string, replace: string?): Formatt
 	end
 end
 
--- selene: allow(bad_string_escape)
 local richterm = {
 	reset = formatter("\x1b[0m", "\x1b[0m"),
 	bold = formatter("\x1b[1m", "\x1b[22m", "\x1b[22m\x1b[1m"),
