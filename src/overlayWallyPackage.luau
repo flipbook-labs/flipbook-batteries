@@ -37,7 +37,8 @@ type PendingLink = {
 }
 
 local function escapePattern(text: string): string
-	return (text:gsub("[%^%$%(%)%%%.%[%]%*%+%-%?]", "%%%0"))
+	local escaped = text:gsub("[%^%$%(%)%%%.%[%]%*%+%-%?]", "%%%0")
+	return escaped
 end
 
 local function parseWallyName(name: string): (string, string)
@@ -91,6 +92,26 @@ local function listMissing(names: { [string]: true }, from: { [string]: true }):
 	end
 	table.sort(missing)
 	return missing
+end
+
+local function readManifestDependencies(manifest: path.Pathlike): { [string]: string }
+	local dependencies: { [string]: string } = {}
+	local isInDependencies = false
+	for lineNumber, line in fs.readFileToString(manifest):split("\n") do
+		local content = line:gsub("#.*$", ""):match("^%s*(.-)%s*$") :: string
+		local section = content:match("^%[([^%]]+)%]$")
+		if section then
+			isInDependencies = section == "dependencies"
+		elseif isInDependencies and content ~= "" then
+			local alias, _, dependency = content:match("^([%w_%-]+)%s*=%s*([\"'])([^\"'@]+)@[^\"']*%2$")
+			if not alias or not dependency then
+				error(`could not read line {lineNumber} of {manifest} as a Wally dependency`)
+			end
+			parseWallyName(dependency)
+			dependencies[alias] = dependency
+		end
+	end
+	return dependencies
 end
 
 --[[
@@ -154,22 +175,7 @@ local function overlayWallyPackage(options: Options): Report
 		package, so this reads the table by line instead and errors on a line
 		it can't read.
 	]]
-	local dependencies: { [string]: string } = {}
-	local isInDependencies = false
-	for lineNumber, line in fs.readFileToString(options.manifest):split("\n") do
-		local content = line:gsub("#.*$", ""):match("^%s*(.-)%s*$") :: string
-		local section = content:match("^%[([^%]]+)%]$")
-		if section then
-			isInDependencies = section == "dependencies"
-		elseif isInDependencies and content ~= "" then
-			local alias, _, dependency = content:match("^([%w_%-]+)%s*=%s*([\"'])([^\"'@]+)@[^\"']*%2$")
-			if not alias or not dependency then
-				error(`could not read line {lineNumber} of {options.manifest} as a Wally dependency`)
-			end
-			parseWallyName(dependency)
-			dependencies[alias] = dependency
-		end
-	end
+	local dependencies = readManifestDependencies(options.manifest)
 
 	--[[
 		Each install folder holds the package in a `<name>` folder. The
@@ -195,6 +201,9 @@ local function overlayWallyPackage(options: Options): Report
 			end
 		end
 
+		-- Lute's `path.resolve` mutates a Path argument in place, so pass a
+		-- string to keep `install` intact for `path.relative`.
+		-- lute-lint-ignore(redundant_path_conversion)
 		local bundle = path.resolve(tostring(install), bundleDirName)
 		local relative = path.format(path.relative(install, bundle))
 		if relative == "" or relative == "." or relative:sub(1, 2) == ".." or path.isAbsolute(relative) then
@@ -314,8 +323,20 @@ local function overlayWallyPackage(options: Options): Report
 				},
 			})
 		)
-		runTool({ "rojo", "sourcemap", tostring(projectFile), "--absolute", "-o", tostring(sourcemap) })
-		runTool({ "wally-package-types", "--sourcemap", tostring(sourcemap), tostring(scratchPackages) })
+		runTool({
+			"rojo",
+			"sourcemap",
+			tostring(projectFile),
+			"--absolute",
+			"-o",
+			tostring(sourcemap),
+		})
+		runTool({
+			"wally-package-types",
+			"--sourcemap",
+			tostring(sourcemap),
+			tostring(scratchPackages),
+		})
 
 		for _, pending in pendingLinks do
 			local typesBefore = readExportedTypes(pending.link)

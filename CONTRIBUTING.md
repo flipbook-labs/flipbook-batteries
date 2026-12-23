@@ -17,7 +17,6 @@ lute run install
 ```sh
 lute test src/
 stylua --check src
-selene src
 lute run build
 lute run analyze
 lute run smoketest

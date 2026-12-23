@@ -19,7 +19,12 @@ test.case("works with path objects", function()
 end)
 
 test.case("go crazy with it", function()
-	local res = run("echo", { "Hello", 123, true, process.cwd() }, {
+	local res = run("echo", {
+		"Hello",
+		123,
+		true,
+		process.cwd(),
+	}, {
 		captureOutput = true,
 	})
 

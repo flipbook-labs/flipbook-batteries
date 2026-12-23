@@ -8,7 +8,7 @@ type Options = {
 	captureOutput: boolean?,
 
 	-- @DEPRECATED: Use `captureOutput` instead.
-	stdio: any,
+	stdio: process.StdioKind?,
 }
 
 --[[
@@ -26,14 +26,10 @@ local function run(program: string, params: { string | number | boolean | path.P
 	local command = `{program} {table.concat(stringParams, " ")}`
 	print(richterm.dim(`> {command}`))
 
-	local stdio = "inherit"
-	if options then
-		if options.captureOutput then
-			stdio = "default"
-		elseif options.stdio then
-			stdio = options.stdio
-		end
-	end
+	local stdio: process.StdioKind = if options and options.captureOutput
+		then "default"
+		elseif options and options.stdio then options.stdio
+		else "inherit"
 
 	local result = process.system(command, {
 		stdio = stdio,

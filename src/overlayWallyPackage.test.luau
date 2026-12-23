@@ -165,13 +165,14 @@ test.case("errors when the checkout doesn't install the package", function()
 
 	expect.throwsWith(
 		`{path.resolve(checkout)} doesn't install scope/missing, directly or through another package`,
-		overlayWallyPackage,
-		{
-			package = "scope/missing",
-			build = build,
-			manifest = manifest,
-			target = checkout,
-		}
+		function()
+			overlayWallyPackage({
+				package = "scope/missing",
+				build = build,
+				manifest = manifest,
+				target = checkout,
+			})
+		end
 	)
 end)
 
@@ -181,12 +182,14 @@ test.case("refuses a project file that points outside its package", function()
 	local install = path.join(checkout, "Packages", "_Index", "scope_loader@0.1.0", "loader")
 	fs.writeStringToFile(path.join(install, "default.project.json"), getProjectFile("loader", ".."))
 
-	expect.throws(overlayWallyPackage, {
-		package = "scope/loader",
-		build = build,
-		manifest = manifest,
-		target = checkout,
-	})
+	expect.throws(function()
+		overlayWallyPackage({
+			package = "scope/loader",
+			build = build,
+			manifest = manifest,
+			target = checkout,
+		})
+	end)
 
 	expect.eq(fs.readFileToString(path.join(install, "dist", "init.luau")), "export type Class = {}\nreturn {}\n")
 end)
@@ -195,12 +198,14 @@ test.case("leaves the installed package alone when the build folder is missing",
 	local checkout = createCheckout()
 	local _, manifest = createBuild()
 
-	expect.throws(overlayWallyPackage, {
-		package = "scope/loader",
-		build = path.join(checkout, "missing-dist"),
-		manifest = manifest,
-		target = checkout,
-	})
+	expect.throws(function()
+		overlayWallyPackage({
+			package = "scope/loader",
+			build = path.join(checkout, "missing-dist"),
+			manifest = manifest,
+			target = checkout,
+		})
+	end)
 
 	local install = path.join(checkout, "Packages", "_Index", "scope_loader@0.1.0", "loader")
 	expect.eq(fs.readFileToString(path.join(install, "dist", "init.luau")), "export type Class = {}\nreturn {}\n")
@@ -231,12 +236,14 @@ test.case("rewrites links when the temporary folder's path has a space", functio
 	})
 
 	process.env.TMPDIR = tostring(tmpdir)
-	local ok, result = pcall(overlayWallyPackage, {
-		package = "scope/loader",
-		build = build,
-		manifest = manifest,
-		target = checkout,
-	})
+	local ok, result = pcall(function()
+		overlayWallyPackage({
+			package = "scope/loader",
+			build = build,
+			manifest = manifest,
+			target = checkout,
+		})
+	end)
 	process.env.TMPDIR = previousTmpdir
 	if not ok then
 		error(result, 0)
@@ -250,12 +257,14 @@ test.case("errors on a dependency line it can't read, before changing the checko
 	local checkout = createCheckout()
 	local build, manifest = createBuild('App = { version = "1.0.0" }')
 
-	expect.throwsWith(`could not read line 6 of {manifest} as a Wally dependency`, overlayWallyPackage, {
-		package = "scope/loader",
-		build = build,
-		manifest = manifest,
-		target = checkout,
-	})
+	expect.throwsWith(`could not read line 6 of {manifest} as a Wally dependency`, function()
+		overlayWallyPackage({
+			package = "scope/loader",
+			build = build,
+			manifest = manifest,
+			target = checkout,
+		})
+	end)
 
 	local install = path.join(checkout, "Packages", "_Index", "scope_loader@0.1.0", "loader")
 	expect.eq(fs.readFileToString(path.join(install, "dist", "init.luau")), "export type Class = {}\nreturn {}\n")
