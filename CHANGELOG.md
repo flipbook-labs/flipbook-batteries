@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.14.1
+
+Dependencies 1
+
+### Dependencies
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook-batteries/main/.changes/assets/kind-ci-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook-batteries/main/.changes/assets/kind-ci-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook-batteries/main/.changes/assets/kind-ci-light.png" alt="CI" height="18" align="texttop" /></picture> Upgrade Luau toolchain pins and replace Selene with CodeQuality v0.11.0. ([#40](https://github.com/flipbook-labs/flipbook-batteries/pull/40))
+
 ## v0.14.0
 
 Features 1 · Changes 1 · Internal 2

@@ -1,7 +1,7 @@
 return {
 	package = {
 		name = "FlipbookBatteries",
-		version = "0.14.0",
+		version = "0.14.1",
 		files = {
 			"/init.luau",
 			"/src/**",
